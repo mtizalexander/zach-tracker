@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open Zach Tracker's live Arkansas adventure map.">
+  <title>Zach Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; font-family: system-ui, sans-serif; color: #342c43; background: #fff5dc; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid #dacfb8; }
+    h1 { margin: 0; font-size: 18px; }
+    a { color: #185e64; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #8262a2; outline-offset: 4px; }
+    main { flex: 1; min-height: 0; display: flex; }
+    iframe { width: 100%; height: 100%; border: 0; }
+    #notice { margin: auto; max-width: 560px; padding: 24px; line-height: 1.6; }
+    #notice h2 { font-size: 22px; }
+    footer { padding: 6px 16px; font-size: 12px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 380px) { header { padding: 10px; gap: 8px; } header a { font-size: 13px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Zach Tracker</h1>
+    <a id="live-link" href="http://162.248.236.191:8085/" target="_blank" rel="noopener noreferrer">Open live map &#8599;</a>
+  </header>
+  <main>
+    <iframe id="live-map" title="Zach Tracker live location map" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+    <section id="notice" aria-labelledby="notice-title" role="status">
+      <h2 id="notice-title">The live map is hosted on the Pi.</h2>
+      <p id="notice-message">Use the Open live map link if the embedded map is unavailable.</p>
+      <noscript><p>Enable JavaScript to display the embedded map, or open the live map directly.</p></noscript>
+    </section>
+  </main>
+  <footer>If the map is blank or unavailable, use the Open live map link above.</footer>
+  <script>
+    const destination = new URL(document.querySelector('#live-link').href);
+    if (location.protocol === 'https:' && destination.protocol === 'http:') {
+      document.querySelector('#notice-title').textContent = 'Open the live map directly';
+      document.querySelector('#notice-message').textContent =
+        'GitHub Pages uses HTTPS, but the live map currently uses HTTP. Browsers cannot embed that connection here. Use the link above to open it directly. The embedded map will work once the live server has HTTPS and permits this site to frame it.';
+    } else {
+      const frame = document.querySelector('#live-map');
+      frame.src = destination.href;
+      frame.hidden = false;
+      document.querySelector('#notice').hidden = true;
+    }
+  </script>
+</body>
+</html>

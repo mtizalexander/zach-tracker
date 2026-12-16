@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5dc">
+  <meta name="description" content="A little Arkansas adventure. One very big Z. See Zach's latest check-in on a colorful storybook map.">
+  <title>Zach Tracker | The Arkansas adventure</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <script src="/assets/vendor/leaflet.js" defer></script>
+  <script src="/assets/map.js" type="module"></script>
+</head>
+<body class="map-page">
+  <header class="masthead">
+    <span class="header-doodle" aria-hidden="true">~ &star; ~</span>
+    <div><h1>Zach Tracker<span aria-hidden="true">!</span></h1><p>A little Arkansas adventure. One very big Z.</p></div>
+    <a class="admin-link" href="/admin" target="_top" aria-label="Open the admin check-in page">Check in <span aria-hidden="true">&#8599;</span></a>
+  </header>
+  <main class="map-stage" aria-label="Zach's live location map">
+    <div id="map" aria-label="Interactive map of Arkansas. Use arrow keys to pan and plus or minus to zoom."></div>
+    <div class="trip-sign"><span class="eyebrow">THE GREAT WHEREABOUTS</span><span id="trip-name">Arkansas Work Trip</span><i aria-hidden="true"></i></div>
+    <button id="find-zach" class="find-button" disabled><span aria-hidden="true">Z</span> Find Zach</button>
+    <section class="location-note" aria-label="Latest check-in">
+      <div class="note-heading"><span id="live-dot" class="live-dot" aria-hidden="true"></span><h2 id="location-title">Unfolding the map...</h2></div>
+      <p id="location-status" role="status">Looking for Zach's latest check-in.</p>
+      <time id="location-time" hidden></time>
+      <label class="follow-control"><input id="follow-zach" type="checkbox" checked> Follow the Z</label>
+      <button id="retry" class="text-button" hidden>Try again</button>
+    </section>
+    <p id="map-warning" class="map-warning" role="status" hidden></p>
+    <div class="compass" aria-hidden="true"><b>N</b><span>&#10022;</span><small>THE NATURAL STATE</small></div>
+    <noscript><p class="map-warning">Please enable JavaScript to load the map and live check-ins.</p></noscript>
+  </main>
+</body>
+</html>

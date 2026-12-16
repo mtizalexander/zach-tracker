@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5dc">
+  <meta name="robots" content="noindex">
+  <title>Check in | Zach Tracker</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <script src="/assets/admin.js" type="module"></script>
+</head>
+<body class="admin-page">
+  <header class="admin-header"><a href="/" class="wordmark">Zach Tracker!</a><a href="/" class="back-link">&#8592; Back to the map</a></header>
+  <main class="admin-main">
+    <div class="admin-intro"><span class="eyebrow">A POSTCARD FROM WHEREVER YOU ARE</span><h1>Put your Z on the map.</h1><p>Just one check-in. No trails, no travel logs, no fuss.</p></div>
+    <p id="admin-status" class="admin-status" role="status" tabindex="-1">Loading check-in settings...</p>
+    <section id="login-panel" class="paper-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">For the keeper of the Z</h2>
+      <p>Enter your private admin secret to check in.</p>
+      <form id="login-form">
+        <label for="secret">Admin secret</label>
+        <input id="secret" type="password" autocomplete="current-password" required maxlength="1024" aria-describedby="secret-help">
+        <p id="secret-help" class="help">Your secret is checked by the server, never saved in this browser.</p>
+        <button type="submit" id="login-button">Let me in <span aria-hidden="true">&#8594;</span></button>
+      </form>
+    </section>
+    <div id="workspace" hidden>
+      <section class="active-panel" aria-labelledby="active-heading">
+        <div><span class="eyebrow">ON THE MAP RIGHT NOW</span><h2 id="active-heading">Current check-in</h2><p id="active-location">Loading...</p><time id="active-time"></time></div>
+        <button type="button" id="logout" class="secondary-button">Log out</button>
+      </section>
+      <div class="admin-grid">
+        <section class="paper-panel" aria-labelledby="import-heading">
+          <span class="step-number" aria-hidden="true">1</span><h2 id="import-heading">Pick your spot</h2>
+          <form id="candidate-form">
+            <fieldset id="candidate-fields">
+              <label for="method">How are you checking in?</label>
+              <select id="method">
+                <option value="manual">Enter coordinates</option>
+                <option value="file">Upload tracking JSON</option>
+                <option value="paste">Paste tracking JSON</option>
+              </select>
+              <div id="manual-fields">
+                <div class="coordinate-grid">
+                  <div><label for="latitude">Latitude</label><input id="latitude" type="number" min="-90" max="90" step="any" placeholder="34.7465" required></div>
+                  <div><label for="longitude">Longitude</label><input id="longitude" type="number" min="-180" max="180" step="any" placeholder="-92.2896" required></div>
+                </div>
+                <label for="timestamp">Observation time <span class="optional">(optional)</span></label>
+                <input id="timestamp" type="text" placeholder="2026-12-15T18:30:00Z" aria-describedby="time-help">
+                <p id="time-help" class="help">Use ISO format with a timezone (Z or -06:00). Leave blank to use server time when you preview.</p>
+              </div>
+              <div id="file-fields" hidden>
+                <label for="tracking-file">Tracking JSON file</label>
+                <input id="tracking-file" type="file" accept=".json,application/json" disabled aria-describedby="import-help">
+              </div>
+              <div id="paste-fields" hidden>
+                <label for="tracking-json">Tracking JSON</label>
+                <textarea id="tracking-json" rows="8" spellcheck="false" disabled placeholder='{"locations":[{"latitude":34.7465,"longitude":-92.2896,"timestamp":"2026-12-15T18:30:00Z"}]}' aria-describedby="import-help"></textarea>
+              </div>
+              <p id="import-help" class="help" hidden>Up to 5 MiB. Google Takeout Records.json (locations with latitudeE7/longitudeE7 and timestamp or timestampMs), or the decimal format shown below. The newest valid point wins.</p>
+              <button type="submit">Preview check-in <span aria-hidden="true">&#8594;</span></button>
+            </fieldset>
+          </form>
+          <details><summary>Supported JSON formats</summary>
+            <p>Decimal coordinates must be JSON numbers. Timestamps need an explicit timezone.</p>
+            <pre>{"locations": [{
+  "latitude": 34.7465,
+  "longitude": -92.2896,
+  "timestamp": "2026-12-15T18:30:00Z"
+}]}</pre>
+            <p>Google Takeout Records.json uses integer E7 coordinates and either <code>timestamp</code> (ISO) or <code>timestampMs</code> (epoch milliseconds, a number or integer string). Phone-only semantic Timeline exports are not supported; enter coordinates instead.</p>
+          </details>
+        </section>
+        <section class="paper-panel preview-panel" aria-labelledby="preview-heading">
+          <span class="step-number coral" aria-hidden="true">2</span><h2 id="preview-heading">Ready, set, Z!</h2>
+          <div class="preview-z" aria-hidden="true">Z</div>
+          <p id="preview-empty">Preview a check-in first. Nothing moves on the map until you say so.</p>
+          <div id="preview-details" hidden>
+            <dl><dt>Latitude</dt><dd id="preview-lat"></dd><dt>Longitude</dt><dd id="preview-lng"></dd><dt>Observed</dt><dd><time id="preview-time"></time></dd></dl>
+            <p class="help">This replaces the active location. Older or equal timestamps cannot overwrite a newer check-in.</p>
+          </div>
+          <button id="publish" disabled>Send Zach here <span aria-hidden="true">&#10022;</span></button>
+        </section>
+      </div>
+      <p class="privacy-note">Only the latest check-in is kept, in server memory. Restarting the server clears it. Your uploaded file is not saved.</p>
+    </div>
+    <noscript><p>Please enable JavaScript to sign in and update the map.</p></noscript>
+  </main>
+</body>
+</html>

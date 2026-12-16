@@ -1,0 +1,23 @@
+{
+  "Server": {
+    "Host": "127.0.0.1",
+    "Port": 3000,
+    "EmbedOrigin": null
+  },
+  "Map": {
+    "Center": {
+      "Latitude": 34.7465,
+      "Longitude": -92.2896
+    },
+    "InitialZoom": 12
+  },
+  "Tracking": {
+    "MinimumUpdateTimestamp": null
+  },
+  "Authentication": {
+    "AdminSecret": "CHANGE_ME"
+  },
+  "Trip": {
+    "Name": "Arkansas Work Trip"
+  }
+}

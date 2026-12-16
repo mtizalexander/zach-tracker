@@ -1,0 +1,39 @@
+name: Deploy GitHub Pages wrapper
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'pages/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload only the static wrapper
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
