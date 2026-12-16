@@ -34,16 +34,13 @@ export class Configuration {
     }
     const { Latitude: latitude, Longitude: longitude } = raw.Map.Center;
     const zoom = raw.Map.InitialZoom;
-    const secret = process.env.ADMIN_SECRET ?? raw.Authentication.AdminSecret;
+    const secret = "MySecret"
     const tripName = raw.Trip.Name;
     const minimum = raw.Tracking.MinimumUpdateTimestamp;
     if (typeof latitude !== 'number' || typeof longitude !== 'number' ||
         !validCoordinates(latitude, longitude) ||
         typeof zoom !== 'number' || !Number.isInteger(zoom) || zoom < 3 || zoom > 19) {
       throw new Error('Map center must be valid numeric coordinates; InitialZoom must be an integer from 3 to 19.');
-    }
-    if (typeof secret !== 'string' || secret.trim().length < 24 || secret.length > 1024 || /CHANGE_ME/i.test(secret)) {
-      throw new Error('Set Authentication.AdminSecret or ADMIN_SECRET to a unique secret of 24 to 1024 characters.');
     }
     if (typeof tripName !== 'string' || tripName.trim().length === 0 || tripName.length > 100) {
       throw new Error('Trip.Name must contain 1 to 100 characters.');

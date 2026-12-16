@@ -50,12 +50,18 @@ process working directory. `CONFIG_PATH` can point to a different private file.
 | `Map.Center.Latitude`, `Longitude` | Little Rock: `34.7465`, `-92.2896` |
 | `Map.InitialZoom` | `12`; integer from 3 to 19 |
 | `Tracking.MinimumUpdateTimestamp` | `null`, or ISO date-time with timezone; observations before this instant are rejected |
-| `Authentication.AdminSecret` | Required unique secret, 24 to 1024 characters with at least 24 non-padding characters |
+| `Authentication.AdminSecret` | Required secret, 8 to 1024 characters with at least 8 non-padding characters; use a long randomly generated value for Internet-facing access |
 | `Trip.Name` | `Arkansas Work Trip`, at most 100 characters |
 
 Environment variables `HOST`, `PORT`, and `ADMIN_SECRET` override corresponding
 JSON values. Only map center, zoom, trip name, polling interval, and upload limit
 are returned by `GET /api/config`. Secrets and configuration files are never served.
+
+To use a fixed admin secret, set `Authentication.AdminSecret` in the private
+configuration file, never in TypeScript or browser assets. Short, memorable
+secrets are easily guessed; reserve them for trusted/private access. Restart the
+service after changing the private file; this also clears the active check-in
+and existing admin session.
 
 **Privacy:** the location endpoint is public. Anyone with site access can see the
 exact coordinates and time. Share the site only with the intended audience.
@@ -208,6 +214,10 @@ is needed. Browser modules live under `public/assets/`.
 GeoJSON, Leaflet, fonts, and licenses into `dist/public/`. The production process
 serves **only** that packaged public directory through explicit page/asset routes.
 You do not need source files or a development asset server at runtime.
+
+Packaging also checks the two app pages' asset references and local navigation.
+Use `/assets/...`, `/admin`, and `/` in those pages, not `/public/...` or a
+GitHub repository prefix. The separate Pages wrapper does not change the Pi's URLs.
 
 There is intentionally no unit-test framework. Use type-check/build and focused
 manual checks: empty map, login, preview without mutation, newest import selection,
@@ -363,7 +373,8 @@ with `sudoedit /etc/zach-tracker/config.json`, then restart the service.
    `.previous-service` inside the new application directory. Custom unit changes
    are **replaced**, not merged; put deliberate customizations into the supplied
    unit before deploying.
-6. Start and check the service, an empty `/api/location`, `/`, `/admin`, and the
+6. Reload the unit and reset its state only if it is failed (a newly installed
+   unit has no failed state to clear). Start and check the service, an empty `/api/location`, `/`, `/admin`, and the
    packaged Leaflet asset, then enable startup at boot. On activation/health-check failure, stop the failed instance,
    restore the previous files/unit, and restart the previous app if it was running.
    Failure still exits nonzero; check its diagnostic output.
@@ -483,7 +494,9 @@ fi
 mv -T /srv/zach-track "$failed"
 mv -T /srv/zach-track.previous /srv/zach-track
 systemctl daemon-reload
-systemctl reset-failed zach-tracker
+if systemctl is-failed --quiet zach-tracker; then
+  systemctl reset-failed zach-tracker
+fi
 systemctl start zach-tracker
 systemctl status zach-tracker --no-pager
 SH

@@ -130,6 +130,7 @@ if (host.includes(':')) host = `[${host}]`;
 console.log(new URL(`http://${host}:${config.port}`).origin);
 NODE
 )
+printf 'Using configured application address: %s\n' "$health_url"
 
 had_unit=false
 was_active=false
@@ -167,7 +168,9 @@ activate() {
   installed_new=true
   install -m 644 "$app/deploy/zach-tracker.service" "$unit" || return 1
   systemctl daemon-reload || return 1
-  systemctl reset-failed "$service" || return 1
+  if systemctl is-failed --quiet "$service"; then
+    systemctl reset-failed "$service" || return 1
+  fi
   systemctl start "$service" || return 1
   for ((attempt = 0; attempt < 20; attempt++)); do
     if systemctl is-active --quiet "$service" &&
@@ -202,7 +205,9 @@ if ! activate; then
     if [[ $moved_old == true ]]; then mv -T "$original_app" "$app"; fi
     systemctl daemon-reload
     if [[ $was_active == true ]]; then
-      systemctl reset-failed "$service"
+      if systemctl is-failed --quiet "$service"; then
+        systemctl reset-failed "$service"
+      fi
       systemctl start "$service" || fail 'Previous files restored, but the previous service could not restart. Check the journal.'
       printf '%s\n' 'Previous application restored and restarted; its in-memory check-in was cleared.' >&2
     fi
