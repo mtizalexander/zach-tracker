@@ -1,0 +1,25 @@
+[Unit]
+Description=Zach Tracker storybook map
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=zachtracker
+Group=zachtracker
+WorkingDirectory=/srv/zach-track
+Environment=NODE_ENV=production
+Environment=CONFIG_PATH=/etc/zach-tracker/config.json
+ExecStart=/usr/bin/node /srv/zach-track/dist/main.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
