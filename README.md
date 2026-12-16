@@ -320,7 +320,7 @@ To explicitly opt into key authentication instead:
 ```
 
 Optional parameters: `-UserName`, `-PiHost`, `-SshPort`, `-IdentityFile`,
-`-ListenAddress`, and `-Port`. Listen address and application port apply **only to the first setup**;
+`-ListenAddress`, `-Port`, and `-BackupExisting`. Listen address and application port apply **only to the first setup**;
 existing private configuration is preserved on every subsequent deployment.
 
 The safe default binds the application to `127.0.0.1:3000` on the Pi. Open an
@@ -373,6 +373,25 @@ with `sudoedit /etc/zach-tracker/config.json`, then restart the service.
 
 Run the same deployment command for updates. **Every restart, including automatic
 rollback, clears the active location and admin session.**
+
+#### Existing or manually uploaded target directory
+
+An empty `/srv/zach-track` is accepted automatically. A nonempty directory without
+both `dist/main.js` and `package.json` is not assumed safe to replace. To deploy
+over a manual upload while preserving all of its files:
+
+```powershell
+.\deploy\Deploy-Pi.ps1 -BackupExisting -ListenAddress 0.0.0.0 -Port 8085
+```
+
+The old directory is moved intact to a unique
+`/srv/zach-track.pre-existing.XXXXXXXXXX` directory only after the new build and
+configuration have passed preparation. If activation fails, it is moved back.
+On success, the script prints the saved path. These pre-existing-content backups
+are never automatically deleted or included in the managed `.previous` rotation.
+Review and remove them manually only when you no longer need their contents.
+The switch does not permit replacing symlinks, regular files, or an unrecognized
+`.previous` backup. Existing private server configuration is still preserved.
 
 To build and inspect a package without connecting to any machine:
 

@@ -7,6 +7,8 @@ Builds and deploys Zach Tracker to jellyfin@192.168.1.3:/srv/zach-track.
 .EXAMPLE
 .\deploy\Deploy-Pi.ps1 -ListenAddress 0.0.0.0 -Port 3000
 .EXAMPLE
+.\deploy\Deploy-Pi.ps1 -BackupExisting
+.EXAMPLE
 .\deploy\Deploy-Pi.ps1 -PackageOnly
 #>
 [CmdletBinding(DefaultParameterSetName = 'Deploy')]
@@ -33,6 +35,9 @@ param(
     [Parameter(ParameterSetName = 'Deploy')]
     [ValidateRange(1024, 65535)]
     [int]$Port = 3000,
+
+    [Parameter(ParameterSetName = 'Deploy')]
+    [switch]$BackupExisting,
 
     [Parameter(Mandatory = $true, ParameterSetName = 'Package')]
     [switch]$PackageOnly,
@@ -119,9 +124,10 @@ try {
         Invoke-Checked 'scp' ($scpArguments + @(
             $archive, (Join-Path $linuxFiles 'install-pi.sh'), "${destination}:$remoteDirectory/"
         ))
+        $backupArgument = if ($BackupExisting) { ' --backup-existing' } else { '' }
         Invoke-Checked 'ssh' ($sshArguments + @(
             '-t', $destination,
-            "sudo bash '$remoteDirectory/install-pi.sh' '$remoteDirectory/release.tgz' '$ListenAddress' '$Port'"
+            "sudo bash '$remoteDirectory/install-pi.sh' '$remoteDirectory/release.tgz' '$ListenAddress' '$Port'$backupArgument"
         ))
         Write-Host 'Deployment verified on the Pi. Restarting has cleared the active check-in and admin session.'
         Write-Host "For private browser access (assuming application port $Port): ssh -p $SshPort -L 3000:127.0.0.1:$Port $destination"

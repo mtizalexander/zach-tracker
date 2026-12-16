@@ -5,18 +5,25 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 usage() {
   printf '%s\n' \
-    'Usage: sudo bash install-pi.sh ARCHIVE [127.0.0.1|0.0.0.0] [PORT]' \
+    'Usage: sudo bash install-pi.sh ARCHIVE [127.0.0.1|0.0.0.0] [PORT] [--backup-existing]' \
     'Requires 64-bit Linux, systemd, system-wide Node.js 24+, npm and curl.' \
     'Host/port apply only when creating the first private configuration.' \
-    'Updates preserve configuration. A restart clears the active check-in.'
+    'Updates preserve configuration. A restart clears the active check-in.' \
+    '--backup-existing archives a nonempty, unrecognized target without deleting its contents.'
 }
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 if [[ ${1:-} == --help ]]; then usage; exit 0; fi
-[[ $# -ge 1 && $# -le 3 ]] || { usage >&2; exit 1; }
+[[ $# -ge 1 && $# -le 4 ]] || { usage >&2; exit 1; }
 listen_address=${2:-127.0.0.1}
 port=${3:-3000}
+backup_existing=false
+if [[ ${4:-} == --backup-existing ]]; then
+  backup_existing=true
+elif [[ $# -eq 4 ]]; then
+  fail 'Unknown installer option. Use --backup-existing to preserve and replace an unrecognized target.'
+fi
 [[ $listen_address == 127.0.0.1 || $listen_address == 0.0.0.0 ]] || fail 'Unsupported listen address.'
 [[ $port =~ ^[0-9]{1,5}$ ]] || fail 'Port must be an integer from 1024 to 65535.'
 port=$((10#$port))
@@ -25,7 +32,7 @@ port=$((10#$port))
 [[ $(uname -s) == Linux ]] || fail 'This installer runs on the Pi, not Windows.'
 [[ $(uname -m) == aarch64 || $(uname -m) == x86_64 ]] || fail 'Use a 64-bit OS and a supported Node.js installation.'
 
-for command in tar curl systemctl runuser getent useradd install flock readlink; do
+for command in tar curl systemctl runuser getent useradd install flock readlink find; do
   command -v "$command" >/dev/null || fail "Missing required command: $command"
 done
 [[ -x /usr/bin/node && -x /usr/bin/npm ]] || fail 'Install system-wide Node.js 24 LTS and npm at /usr/bin/node and /usr/bin/npm first. nvm installations are not used.'
@@ -45,12 +52,24 @@ readonly service=zach-tracker.service
 for target in "$app" "$previous" /etc/zach-tracker "$config" "$unit"; do
   [[ ! -L $target ]] || fail "Refusing to replace a symbolic link: $target"
 done
-for target in "$app" "$previous"; do
-  if [[ -e $target ]]; then
-    [[ -d $target && -f $target/dist/main.js && -f $target/package.json ]] ||
-      fail "$target is not a recognizable Zach Tracker deployment. Move it aside manually."
+app_kind=missing
+if [[ -e $app ]]; then
+  [[ -d $app ]] || fail "$app exists but is not a directory."
+  first_entry=$(find "$app" -mindepth 1 -maxdepth 1 -print -quit)
+  if [[ -f $app/dist/main.js && -f $app/package.json ]]; then
+    app_kind=managed
+  elif [[ -z $first_entry ]]; then
+    app_kind=empty
+  elif [[ $backup_existing == true ]]; then
+    app_kind=unmanaged
+  else
+    fail "$app contains files but is not a recognizable deployment. Rerun Deploy-Pi.ps1 with -BackupExisting (or this installer with --backup-existing) to archive those files safely."
   fi
-done
+fi
+if [[ -e $previous ]]; then
+  [[ -d $previous && -f $previous/dist/main.js && -f $previous/package.json ]] ||
+    fail "$previous is not a recognizable deployment backup. It has been left untouched; move it aside manually."
+fi
 [[ -d $app || ! -e $previous ]] || fail 'Only the previous deployment exists. Restore it before deploying again.'
 
 if [[ ! -d /srv ]]; then install -d -m 755 /srv; fi
@@ -115,6 +134,7 @@ NODE
 had_unit=false
 was_active=false
 moved_old=false
+original_app=''
 installed_new=false
 stopped=false
 if [[ -f $unit ]]; then
@@ -122,19 +142,28 @@ if [[ -f $unit ]]; then
   had_unit=true
 fi
 if systemctl is-active --quiet "$service"; then was_active=true; fi
-# Only the last known-good application is retained, separately from private config.
-if [[ -d $previous ]]; then rm -rf -- "$previous"; fi
-
 activate() {
   if [[ $had_unit == true || $was_active == true ]]; then
     systemctl stop "$service" || return 1
   fi
   stopped=true
-  if [[ -d $app ]]; then
-    mv "$app" "$previous" || return 1
+  if [[ $app_kind == managed ]]; then
+    if [[ -d $previous ]]; then rm -rf -- "$previous" || return 1; fi
+    original_app=$previous
+    mv -T "$app" "$original_app" || return 1
     moved_old=true
+  elif [[ $app_kind == empty || $app_kind == unmanaged ]]; then
+    original_app=$(mktemp -d /srv/zach-track.pre-existing.XXXXXXXXXX) || return 1
+    if ! mv -T "$app" "$original_app"; then
+      rmdir "$original_app" || printf 'Could not remove empty backup placeholder: %s\n' "$original_app" >&2
+      return 1
+    fi
+    moved_old=true
+  elif [[ -e $app ]]; then
+    printf 'The target appeared during deployment; refusing to replace it: %s\n' "$app" >&2
+    return 1
   fi
-  mv "$stage" "$app" || return 1
+  mv -T "$stage" "$app" || return 1
   installed_new=true
   install -m 644 "$app/deploy/zach-tracker.service" "$unit" || return 1
   systemctl daemon-reload || return 1
@@ -162,15 +191,15 @@ if ! activate; then
   journalctl -u "$service" -n 30 --no-pager >&2 || printf '%s\n' 'Could not read service logs.' >&2
   if [[ $stopped == true ]]; then
     if [[ $installed_new == true ]]; then
-      systemctl stop "$service" || fail "Cannot stop the failed service. Previous files remain at $previous; manual recovery is required."
+      systemctl stop "$service" || fail "Cannot stop the failed service. Saved directory: ${original_app:-none}. Manual recovery is required."
       if [[ $had_unit == true ]]; then
         cp -p "$app/.previous-service" "$unit"
       else
         rm -f -- "$unit"
       fi
-      mv "$app" "$stage"
+      mv -T "$app" "$stage"
     fi
-    if [[ $moved_old == true ]]; then mv "$previous" "$app"; fi
+    if [[ $moved_old == true ]]; then mv -T "$original_app" "$app"; fi
     systemctl daemon-reload
     if [[ $was_active == true ]]; then
       systemctl reset-failed "$service"
@@ -179,6 +208,14 @@ if ! activate; then
     fi
   fi
   fail 'Deployment was not successful. Fix the reported error before trying again.'
+fi
+
+if [[ $app_kind == empty && $moved_old == true ]]; then
+  if ! rmdir "$original_app"; then
+    printf 'The formerly empty directory now contains files; it was preserved at %s\n' "$original_app" >&2
+  fi
+elif [[ $app_kind == unmanaged && $moved_old == true ]]; then
+  printf 'Pre-existing contents preserved at %s (not automatically deleted or rotated).\n' "$original_app"
 fi
 
 printf '%s\n' \
