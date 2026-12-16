@@ -7,6 +7,9 @@ const drawings = {
   cave: '<path fill="#b49bc8" d="M6 84 15 43 34 34 40 17 71 26 92 61 89 85Z"/><path fill="#393049" d="M28 85q-2-51 24-46 26-5 23 46Z"/><path fill="#fff0c4" d="m36 41 3 17 8-18m10 0 5 18 6-12"/><path fill="none" d="m18 60 6-10m46-17 9 9"/><path fill="#84c563" d="m6 87 3-12 9 7 3-14 6 19m50 0 10-12 4 12"/>',
   water: '<path fill="#68d2d4" d="M8 46q13-28 31-12 28-30 48 2 24 27-8 38-16 22-41 5Q0 87 8 46Z"/><path fill="none" stroke="#fff9df" d="M19 53q10 9 20 0t20 0t20 0M28 66q10 9 20 0t20 0"/><path fill="#ffd55c" d="m45 38 8-29 12 29Z"/><path fill="#f4776d" d="M39 40h31l-8 9H46Z"/>',
   capitol: '<path fill="#ffe8b8" d="M16 48h67v39H16Z"/><path fill="#ed8b85" d="m8 49 42-21 43 21Z"/><path fill="#a394c8" d="M33 32q0-29 17-29t17 29Z"/><path fill="none" d="M50 3v-3M10 91h82M29 58v22m14-22v22m14-22v22m14-22v22"/><path fill="#ffda69" d="M26 85h49v8H26Z"/>',
+  beaver: '<circle cx="27" cy="34" r="11" fill="#9c6a3f"/><circle cx="73" cy="34" r="11" fill="#9c6a3f"/><path fill="#b7794a" d="M16 58Q16 28 50 28t34 30Q84 86 50 88 16 86 16 58Z"/><path fill="#f3d3a3" d="M32 64Q50 50 68 64 68 80 50 80 32 80 32 64Z"/><path fill="#fff" d="M43 71h7v15h-7Zm7 0h7v15h-7Z"/><path fill="#393049" d="M43 60Q50 54 57 60 50 67 43 60Z"/><circle cx="37" cy="48" r="5" fill="#fff"/><circle cx="63" cy="48" r="5" fill="#fff"/><path fill="#ee4b4b" d="M20 36Q50-4 80 36Q50 26 20 36Z"/><path fill="#ffd54a" d="M14 94h72v-6H14Z"/>',
+  diamond: '<path fill="#9be7f0" d="M20 38 34 18h32l14 20-30 46Z"/><path fill="none" d="M20 38h60M34 18l16 20 16-20M50 38v46"/><path fill="#8bbf62" d="M8 94q42-16 84 0Z"/>',
+  melon: '<path fill="#6dbb4f" d="M8 40a42 42 0 0 0 84 0Z"/><path fill="#ee706a" d="M16 40a34 34 0 0 0 68 0Z"/><path fill="none" stroke="#fff9e7" d="M20 40a30 30 0 0 0 60 0"/><path fill="none" d="m36 52 2 6m14-2 2 6m12-8 2 6"/><path fill="#8bbf62" d="m47 40 4-14 10-4"/>',
 };
 
 export const zachIcon = frame('<path fill="#8862a8" d="m24 22 66-8-5 22-33 32 34-6 2 23-70 8 4-23 33-31-34 7Z"/><path fill="#ffd54a" d="m16 14 66-8-5 22-33 32 34-6 2 23-70 8 4-23 33-31-34 7Z"/><path fill="none" stroke="#fff5d6" stroke-width="4" d="m23 21 48-6M20 73l48-7"/><path fill="#f5736a" d="m77 88 8 9 8-16Z"/>');
@@ -25,6 +28,16 @@ const landmarks = [
   { name: 'The Old Mill', at: [34.7912, -92.2503], kind: 'house', min: 11, max: 18 },
   { name: 'Allsopp Park', at: [34.7666, -92.3178], kind: 'tree', min: 12, max: 17 },
   { name: 'Murray Park', at: [34.8008, -92.3395], kind: 'tree', min: 11, max: 17 },
+  { name: 'Mineola Nature Preserve', at: [32.6192, -95.4639], kind: 'tree', min: 8, max: 15 },
+  { name: 'Lake Bob Sandlin', at: [33.0557, -95.0923], kind: 'water', min: 8, max: 14 },
+  { name: 'Daingerfield State Park', at: [33.0096, -94.6951], kind: 'tree', min: 8, max: 14 },
+  { name: 'Spring Lake Park', at: [33.4638, -94.0574], kind: 'tree', min: 11, max: 16 },
+  { name: 'Texarkana Federal Building', at: [33.4251, -94.0431], kind: 'capitol', min: 8, max: 19 },
+  { name: 'Perot Theatre', at: [33.4215, -94.0448], kind: 'house', min: 14, max: 19 },
+  { name: 'Clinton Birthplace, Hope', at: [33.6676, -93.5964], kind: 'melon', min: 8, max: 15 },
+  { name: 'Crater of Diamonds', at: [34.0325, -93.674], kind: 'diamond', min: 8, max: 14 },
+  { name: 'DeGray Lake', at: [34.2457, -93.1479], kind: 'water', min: 8, max: 14 },
+  { name: "Buc-ee's", at: [34.5499, -92.6278], kind: 'beaver', min: 7, max: 19 },
 ];
 
 export function addIllustrations(map) {
