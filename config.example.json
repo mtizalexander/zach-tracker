@@ -12,7 +12,8 @@
     "InitialZoom": 12
   },
   "Tracking": {
-    "MinimumUpdateTimestamp": null
+    "MinimumUpdateTimestamp": null,
+    "ShareLink": null
   },
   "Authentication": {
     "AdminSecret": "CHANGE_ME"

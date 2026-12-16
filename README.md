@@ -50,8 +50,9 @@ process working directory. `CONFIG_PATH` can point to a different private file.
 | `Map.Center.Latitude`, `Longitude` | Little Rock: `34.7465`, `-92.2896` |
 | `Map.InitialZoom` | `12`; integer from 3 to 19 |
 | `Tracking.MinimumUpdateTimestamp` | `null`, or ISO date-time with timezone; observations before this instant are rejected |
+| `Tracking.ShareLink` | `null`, or a Google Maps location-sharing link (`https://maps.app.goo.gl/...`). When set, the server polls it every 60 seconds and updates the active location automatically. |
 | `Authentication.AdminSecret` | Required secret, 8 to 1024 characters with at least 8 non-padding characters; use a long randomly generated value for Internet-facing access |
-| `Trip.Name` | `Arkansas Work Trip`, at most 100 characters |
+| `Trip.Name` | `Arkansas Work Trip`, at most 100 characters; returned by the API but no longer displayed on the map |
 
 Environment variables `HOST`, `PORT`, and `ADMIN_SECRET` override corresponding
 JSON values. Only map center, zoom, trip name, polling interval, and upload limit

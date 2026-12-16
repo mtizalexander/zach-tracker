@@ -10,6 +10,7 @@ export class Configuration {
   readonly embedOrigin: string | null;
   readonly adminSecret: string;
   readonly minimumTimestamp: string | null;
+  readonly shareLink: string | null;
   readonly publicSettings: {
     center: [number, number];
     initialZoom: number;
@@ -48,6 +49,19 @@ export class Configuration {
     if (minimum !== null && normalizeTimestamp(minimum) === null) {
       throw new Error('Tracking.MinimumUpdateTimestamp must be null or an ISO date-time with a timezone.');
     }
+    const shareLink = raw.Tracking.ShareLink ?? "https://maps.app.goo.gl/4Md9Ue3hkkKqBT4S7";
+    if (shareLink !== null) {
+      let url: URL | null = null;
+      try {
+        url = typeof shareLink === 'string' ? new URL(shareLink) : null;
+      } catch {
+        url = null;
+      }
+      if (!url || url.protocol !== 'https:' ||
+          (url.hostname !== 'maps.app.goo.gl' && !(url.hostname === 'www.google.com' && url.pathname.startsWith('/maps/')))) {
+        throw new Error('Tracking.ShareLink must be null or an HTTPS Google Maps location-sharing link (maps.app.goo.gl or www.google.com/maps).');
+      }
+    }
     const server = isRecord(raw.Server) ? raw.Server : {};
     const port = process.env.PORT ?? server.Port ?? 3000;
     const host = process.env.HOST ?? server.Host ?? '127.0.0.1';
@@ -78,6 +92,7 @@ export class Configuration {
     this.port = Number(port);
     this.adminSecret = secret;
     this.minimumTimestamp = minimum === null ? null : normalizeTimestamp(minimum);
+    this.shareLink = shareLink as string | null;
     this.publicSettings = {
       center: [latitude, longitude],
       initialZoom: zoom,

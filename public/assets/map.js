@@ -81,7 +81,6 @@ async function initialize() {
   try {
     config = await settings();
     if (!globalThis.L) throw new Error('The map library did not load. Please reload the page.');
-    document.querySelector('#trip-name').textContent = config.tripName;
     map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 19, zoomAnimation: !reducedMotion.matches })
       .setView(config.center, config.initialZoom);
     L.control.zoom({ position: 'topright' }).addTo(map);
